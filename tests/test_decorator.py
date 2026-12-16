@@ -32,7 +32,7 @@ def test_injury_removes_risky_exercises():
     p = InjuryRestrictionDecorator(BasePrescription(BASE), ("lower_back",)).get_prescription()
     assert "Deadlift" not in p.exercises and "Squat" not in p.exercises
     assert "Pull-Up" in p.exercises
-    assert any("cikarildi" in n for n in p.notes)
+    assert any("çıkarıldı" in n for n in p.notes)
 
 
 def test_unknown_injury_changes_nothing():

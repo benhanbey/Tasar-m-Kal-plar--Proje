@@ -1,4 +1,4 @@
-"""Besin takviyesi oneri motoru (FR-03, rapor 6.3)."""
+"""Besin takviyesi öneri motoru (FR-03, rapor 6.3)."""
 from __future__ import annotations
 
 from .config import ConfigurationManager
@@ -12,17 +12,17 @@ def recommend_supplements(
     recs: list[SupplementRecommendation] = []
 
     recs.append(SupplementRecommendation(
-        "Kreatin Monohidrat", f"{cfg.get('creatine_daily_g'):g} g/gun", "Gunun herhangi bir saati"))
+        "Kreatin Monohidrat", f"{cfg.get('creatine_daily_g'):g} g/gün", "Günün herhangi bir saati"))
 
     target = cfg.get("protein_g_per_kg") * user.weight_kg
     gap = target - dietary_protein_g
     if gap > 0:
         recs.append(SupplementRecommendation(
-            "Whey Protein", f"{gap:.0f} g/gun (acik)", "Antrenman sonrasi"))
+            "Whey Protein", f"{gap:.0f} g/gün (açık)", "Antrenman sonrası"))
 
     lo = cfg.get("caffeine_mg_per_kg_min") * user.weight_kg
     hi = cfg.get("caffeine_mg_per_kg_max") * user.weight_kg
     recs.append(SupplementRecommendation(
         "Kafein", f"{lo:.0f}-{hi:.0f} mg",
-        f"Antrenmandan {cfg.get('caffeine_lead_minutes')} dk once ({training_time})"))
+        f"Antrenmandan {cfg.get('caffeine_lead_minutes')} dk önce ({training_time})"))
     return recs

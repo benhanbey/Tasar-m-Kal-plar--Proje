@@ -1,9 +1,9 @@
-"""Progressive overload kurali (FR-04, rapor 6.2).
+"""Progressive overload kuralı (FR-04, rapor 6.2).
 
 RIR = 10 - RPE.
-  RIR > 3            -> yuk %2.5-%5 artar (RIR arttikca artis, en fazla %5)
-  RPE = 10 (RIR < 1) -> yuk sabit, deload onerilir (hacim %10 dusurulur)
-  diger (1 <= RIR <= 3) -> hedef bolge, yuk sabit
+  RIR > 3            -> yük %2.5-%5 artar (RIR arttıkça artış, en fazla %5)
+  RPE = 10 (RIR < 1) -> yük sabit, deload önerilir (hacim %10 düşürülür)
+  diğer (1 <= RIR <= 3) -> hedef bölge, yük sabit
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ def next_load_factor(set_log: SetLog) -> float:
     rir = set_log.rir
     if rir > cfg.get("rir_increase_threshold"):
         lo, hi = cfg.get("increase_min_pct"), cfg.get("increase_max_pct")
-        # RIR esigin hemen ustundeyse lo, esikten 2 uzaktayken hi (dogrusal)
+        # RIR eşiğin hemen üstündeyse lo, eşikten 2 uzaktayken hi (doğrusal)
         pct = min(hi, lo + (rir - cfg.get("rir_increase_threshold") - 1) * (hi - lo) / 1.0)
         return round(1 + pct / 100, 4)
     return 1.0

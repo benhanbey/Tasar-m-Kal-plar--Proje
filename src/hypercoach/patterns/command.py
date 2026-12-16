@@ -1,17 +1,17 @@
-"""COMMAND kalibi (davranissal): antrenman duzenlemelerinde geri al / yinele.
+"""COMMAND kalıbı (davranışsal): antrenman düzenlemelerinde geri al / yinele.
 
-Problem: Kullanici canli antrenmanda yanlis set girebilir, programdaki bir egzersizi
-degistirip pisman olabilir veya deload'u acip kapatmak isteyebilir. Bu islemler dogrudan
-metot cagrisi olarak yapilirsa "geri al" icin her yerde ozel kod gerekir. Command kalibi her
-istegi, kendi geri alma bilgisini tasiyan bir nesneye cevirir; Invoker (CommandHistory) hangi
-komutun ne yaptigini bilmeden gecmisi yonetir.
+Problem: Kullanıcı canlı antrenmanda yanlış set girebilir, programdaki bir egzersizi
+değiştirip pişman olabilir veya deload'u açıp kapatmak isteyebilir. Bu işlemler doğrudan
+metot çağrısı olarak yapılırsa "geri al" için her yerde özel kod gerekir. Command kalıbı her
+isteği, kendi geri alma bilgisini taşıyan bir nesneye çevirir; Invoker (CommandHistory) hangi
+komutun ne yaptığını bilmeden geçmişi yönetir.
 
 Roller:
   Command          -> Command (ABC)
   ConcreteCommand  -> LogSetCommand, ReplaceExerciseCommand, ApplyDeloadCommand
   Receiver         -> WorkoutSession (observer.py), ProgramEditor
   Invoker          -> CommandHistory
-  Client           -> demo.py / testler (komutlari olusturup Invoker'a verir)
+  Client           -> demo.py / testler (komutlari oluşturup Invoker'a verir)
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ class Command(ABC):
 
 
 class ProgramEditor:
-    """Receiver: kullanicinin programdaki recetesini tutar ve degistirir."""
+    """Receiver: kullanıcının programdaki reçetesini tutar ve değiştirir."""
 
     def __init__(self, prescription: Prescription) -> None:
         self.prescription = prescription
@@ -68,7 +68,7 @@ class ReplaceExerciseCommand(Command):
 
     @property
     def description(self) -> str:
-        return f"Egzersiz degistir: {self._old} -> {self._new}"
+        return f"Egzersiz değiştir: {self._old} -> {self._new}"
 
     def execute(self) -> None:
         exercises = list(self._editor.prescription.exercises)
@@ -88,7 +88,7 @@ class ReplaceExerciseCommand(Command):
 
 
 class ApplyDeloadCommand(Command):
-    """Receteyi DeloadDecorator ile sarar; undo onceki receteyi geri yukler."""
+    """Reçeteyi DeloadDecorator ile sarar; undo önceki reçeteyi geri yükler."""
 
     def __init__(self, editor: ProgramEditor) -> None:
         self._editor = editor
@@ -96,7 +96,7 @@ class ApplyDeloadCommand(Command):
 
     @property
     def description(self) -> str:
-        return "Deload uygula (hacim dusur)"
+        return "Deload uygula (hacim düşür)"
 
     def execute(self) -> None:
         self._previous = self._editor.prescription
@@ -108,11 +108,11 @@ class ApplyDeloadCommand(Command):
 
 
 class CommandHistory:
-    """Invoker: komutlari calistirir, geri al / yinele yiginlarini yonetir."""
+    """Invoker: komutlari çalıştırır, geri al / yinele yığınlarını yönetir."""
 
     def __init__(self, max_size: int = 100) -> None:
         if max_size < 1:
-            raise ValueError("max_size en az 1 olmalidir.")
+            raise ValueError("max_size en az 1 olmalıdır.")
         self._max = max_size
         self._undo: list[Command] = []
         self._redo: list[Command] = []
@@ -121,7 +121,7 @@ class CommandHistory:
     def execute(self, command: Command) -> None:
         command.execute()
         self._undo.append(command)
-        self._redo.clear()                 # yeni islem yinele gecmisini gecersiz kilar
+        self._redo.clear()                 # yeni işlem yinele geçmişini geçersiz kılar
         if len(self._undo) > self._max:
             self._undo.pop(0)
         self.log.append(f"EXEC {command.description}")

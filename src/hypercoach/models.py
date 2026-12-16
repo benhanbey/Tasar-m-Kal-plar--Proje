@@ -1,4 +1,4 @@
-"""Alan modeli: kullanici profili, set kaydi, receteler ve normalize aktivite verisi."""
+"""Alan modeli: kullanıcı profili, set kaydı, reçeteler ve normalize aktivite verisi."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -31,16 +31,16 @@ class UserProfile:
     level: Level
     goal: Goal
     activity_factor: float = 1.55
-    injuries: tuple[str, ...] = ()  # orn. ("lower_back",)
+    injuries: tuple[str, ...] = ()  # örn. ("lower_back",)
 
     def __post_init__(self) -> None:
         if self.age <= 0 or self.weight_kg <= 0 or self.height_cm <= 0:
-            raise ValueError("Yas, kilo ve boy pozitif olmalidir.")
+            raise ValueError("Yas, kilo ve boy pozitif olmalıdır.")
 
 
 @dataclass(frozen=True)
 class SetLog:
-    """Kullanicinin bir sette girdigi veri (FR-04)."""
+    """Kullanıcının bir sette girdiği veri (FR-04)."""
     exercise: str
     weight_kg: float
     reps: int
@@ -48,9 +48,9 @@ class SetLog:
 
     def __post_init__(self) -> None:
         if self.reps <= 0 or self.weight_kg < 0:
-            raise ValueError("Tekrar pozitif, agirlik negatif olmayan olmalidir.")
+            raise ValueError("Tekrar pozitif, ağırlık negatif olmayan olmalıdır.")
         if not 1 <= self.rpe <= 10:
-            raise ValueError("RPE 1-10 araliginda olmalidir.")
+            raise ValueError("RPE 1-10 aralığında olmalıdır.")
 
     @property
     def rir(self) -> float:
@@ -59,7 +59,7 @@ class SetLog:
 
 @dataclass(frozen=True)
 class Prescription:
-    """Bir egzersiz recetesi: set/tekrar/yogunluk/dinlenme + egzersiz listesi."""
+    """Bir egzersiz reçetesi: set/tekrar/yoğunluk/dinlenme + egzersiz listesi."""
     sets: int
     reps: str
     intensity: str
@@ -85,7 +85,7 @@ class Prescription:
 
 @dataclass(frozen=True)
 class NormalizedActivity:
-    """HyperCoach'un ic standart aktivite formati (StandardizedFitnessData)."""
+    """HyperCoach'un iç standart aktivite formatı (StandardizedFitnessData)."""
     daily_steps: int
     burned_calories: int
     source: str

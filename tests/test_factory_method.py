@@ -26,8 +26,8 @@ def test_creator_returns_correct_product(level, product, days):
 
 
 def test_describe_uses_factory_method():
-    assert BeginnerPlanCreator().describe_plan() == "Full Body - 3 gun/hafta"
-    assert AdvancedPlanCreator().describe_plan() == "Push/Pull/Legs - 6 gun/hafta"
+    assert BeginnerPlanCreator().describe_plan() == "Full Body - 3 gün/hafta"
+    assert AdvancedPlanCreator().describe_plan() == "Push/Pull/Legs - 6 gün/hafta"
 
 
 def test_invalid_level_raises():

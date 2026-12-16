@@ -24,7 +24,7 @@
    ```bash
    python -m hypercoach.demo
    ```
-   Beklenen çıktının ilk satırı: `Plan: Upper/Lower (4 gun)`
+   Beklenen çıktının ilk satırı: `Plan: Upper/Lower (4 gün)`
 
 ## Sık karşılaşılan sorunlar
 | Belirti | Çözüm |

@@ -31,11 +31,11 @@ def test_volume_load():
 
 
 @pytest.mark.parametrize("rpe,factor", [
-    (9, 1.0),     # RIR=1 -> hedef bolge, sabit
+    (9, 1.0),     # RIR=1 -> hedef bölge, sabit
     (7, 1.0),     # RIR=3 -> sabit
     (6, 1.025),   # RIR=4 -> %2.5
     (5, 1.05),    # RIR=5 -> %5
-    (3, 1.05),    # RIR=7 -> ust sinir %5
+    (3, 1.05),    # RIR=7 -> üst sınır %5
     (10, 1.0),    # RIR=0 -> sabit
 ])
 def test_overload_factor(rpe, factor):
@@ -62,7 +62,7 @@ def test_profile_validation():
 
 def test_supplements(user):
     recs = {r.name: r for r in recommend_supplements(user, dietary_protein_g=110)}
-    assert recs["Kreatin Monohidrat"].dose == "5 g/gun"
+    assert recs["Kreatin Monohidrat"].dose == "5 g/gün"
     assert recs["Whey Protein"].dose.startswith("50 g")      # 2.0*80 - 110
     assert recs["Kafein"].dose == "240-480 mg"                # 3-6 mg/kg
     assert "45 dk" in recs["Kafein"].timing
@@ -94,7 +94,7 @@ def test_demo_entrypoint_and_observer_edge(capsys):
     from hypercoach.patterns.observer import OneRepMaxTracker, WorkoutSession
     s, o = WorkoutSession(), OneRepMaxTracker()
     s.attach(o)
-    s.log_set(SetLog("Run", 10, 40, 5))  # 30'dan fazla tekrar 1RM'e katilmaz
+    s.log_set(SetLog("Run", 10, 40, 5))  # 30'dan fazla tekrar 1RM'e katılmaz
     assert o.best == {}
 
 

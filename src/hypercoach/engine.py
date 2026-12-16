@@ -1,4 +1,7 @@
-"""Facade: kalıpları bir araya getirir ve FR-02'yi (dinamik antrenman motoru) karsilar."""
+"""Uygulama servisi: kalıpları bir araya getirip FR-02'yi (dinamik antrenman motoru) karşılar.
+
+Bu modül yalnızca orkestrasyon yapar; sayılan tasarım kalıpları patterns/ ve config.py içindedir.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass, replace

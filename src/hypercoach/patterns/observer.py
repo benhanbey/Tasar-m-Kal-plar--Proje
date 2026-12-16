@@ -1,9 +1,9 @@
-"""OBSERVER kalibi (davranissal): canli antrenman takibinde anlik guncelleme.
+"""OBSERVER kalıbı (davranışsal): canlı antrenman takibinde anlık güncelleme.
 
-Problem (FR-05, UI 7.2/3): Kullanici bir set girdigi anda hacim, tahmini 1RM ve
-ilerleme grafikleri guncellenmelidir. Oturum sinifi bu hesaplayicilari dogrudan
-cagirirsa onlara siki baglanir. Observer ile yeni bir izleyici eklemek oturum kodunu
-degistirmez. (Python'da hazir Observer yoktur; kalip bu projede yazilmistir.)
+Problem (FR-05, UI 7.2/3): Kullanıcı bir set girdiği anda hacim, tahmini 1RM ve
+ilerleme grafikleri güncellenmelidir. Oturum sınıfı bu hesaplayıcıları doğrudan
+çağırırsa onlara sıkı bağlanır. Observer ile yeni bir izleyici eklemek oturum kodunu
+değiştirmez. (Python'da hazır Observer yoktur; kalıp bu projede yazılmıştır.)
 
 Roller:
   Subject          -> WorkoutSession (attach/detach/notify)
@@ -24,7 +24,7 @@ class SetLoggedObserver(ABC):
     def update(self, set_log: SetLog) -> None: ...
 
     def on_set_removed(self, set_log: SetLog) -> None:
-        """Set geri alindiginda cagrilir (Command.undo). Varsayilan: bir sey yapma."""
+        """Set geri alındığında çağrılır (Command.undo). Varsayılan: bir şey yapma."""
 
 
 class WorkoutSession:
@@ -47,13 +47,13 @@ class WorkoutSession:
             obs.update(set_log)
 
     def remove_set(self, set_log: SetLog) -> None:
-        """Verilen setin en son kaydini siler ve gozlemcileri bilgilendirir."""
+        """Verilen setin en son kaydını siler ve gözlemcileri bilgilendirir."""
         for i in range(len(self.sets) - 1, -1, -1):
             if self.sets[i] == set_log:
                 del self.sets[i]
                 break
         else:
-            raise ValueError("Silinecek set oturumda bulunamadi.")
+            raise ValueError("Silinecek set oturumda bulunamadı.")
         for obs in list(self._observers):
             obs.on_set_removed(set_log)
 
@@ -96,7 +96,7 @@ class OneRepMaxTracker(SetLoggedObserver):
 
 
 class OverloadAdvisor(SetLoggedObserver):
-    """Her egzersiz icin son sete gore bir sonraki hafta yuk katsayisini tutar."""
+    """Her egzersiz için son sete göre bir sonraki hafta yük katsayısını tutar."""
 
     def __init__(self) -> None:
         self._sets: dict[str, list[SetLog]] = {}

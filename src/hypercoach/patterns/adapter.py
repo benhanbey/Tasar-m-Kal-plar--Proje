@@ -1,8 +1,8 @@
-"""ADAPTER kalibi (yapisal): farkli dis servis verilerinin ic formata donusturulmesi.
+"""ADAPTER kalıbı (yapısal): farklı dış servis verilerinin iç formata dönüştürülmesi.
 
-Problem: Apple Health, Strava ve takviye veritabani farkli alan adlari/birimler sunar.
-Is mantiginin her servise ozel kod icermesi yerine, her servis ortak bir hedef arayuze
-uyarlanir (Object Adapter: composition).
+Problem: Apple Health, Strava ve takviye veritabanı farklı alan adları/birimler sunar.
+İş mantığının her servise özel kod içermesi yerine, her servis ortak bir hedef arayüze
+uyarlanır (Object Adapter: composition).
 
 Roller:
   Target   -> FitnessDataTarget, SupplementCatalogTarget (ABC)
@@ -12,9 +12,9 @@ Roller:
               CsvActivityAdapter, SupplementAPIAdapter
   Client   -> ActivityAggregator
 
-NormalizedActivity.burned_calories her zaman AKTIF kalori (bazal metabolizma haric) demektir;
-bu yuzden Fitbit'in toplam 'caloriesOut' degeri degil 'activityCalories' alani kullanilir.
-Garmin, Fitbit ve Strava servisleri bu projede sabit veri donduren simulasyonlardir.
+NormalizedActivity.burned_calories her zaman AKTİF kalori (bazal metabolizma hariç) demektir;
+bu yüzden Fitbit'in toplam 'caloriesOut' değeri değil 'activityCalories' alanı kullanılır.
+Garmin, Fitbit ve Strava servisleri bu projede sabit veri döndüren simülasyonlardır.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from abc import ABC, abstractmethod
 
 from ..models import NormalizedActivity, SupplementInfo
 
-# ---------------- Adaptee'ler (dis servisleri taklit eden sinifler) ----------------
+# ---------------- Adaptee'ler (dış servisleri taklit eden sınıflar) ----------------
 
 
 class AppleHealthService:
@@ -33,7 +33,7 @@ class AppleHealthService:
 
 
 class StravaService:
-    """Adim degil mesafe (metre) ve 'calories' alanini dondurur."""
+    """Adım değil mesafe (metre) ve 'calories' alanını döndürür."""
 
     def fetch_latest_activity(self) -> dict:
         return {"distance_m": 5200.0, "calories": 410, "moving_time_s": 1800}
@@ -45,14 +45,14 @@ class GarminConnectService:
 
 
 class FitbitService:
-    """Ic ice (nested) JSON dondurur; 'caloriesOut' bazal dahil toplam kaloridir."""
+    """İç içe (nested) JSON döndürür; 'caloriesOut' bazal dahil toplam kaloridir."""
 
     def get_daily_activity(self) -> dict:
         return {"summary": {"steps": 8700, "caloriesOut": 2400, "activityCalories": 610}}
 
 
 class CsvActivityExport:
-    """Kullanicinin elle aktardigi CSV (baslik: date,steps,active_kcal) - tum degerler metindir."""
+    """Kullanıcının elle aktardığı CSV (başlık: date,steps,active_kcal) - tüm değerler metindir."""
 
     def __init__(self, text: str) -> None:
         self._text = text
@@ -66,7 +66,7 @@ class ExternalSupplementAPI:
         return {"supp_name": "Creatine Monohydrate", "dosage_mg": 5000}
 
 
-# ---------------- Target arayuzleri ----------------
+# ---------------- Target arayüzleri ----------------
 
 
 class FitnessDataTarget(ABC):
@@ -92,7 +92,7 @@ class AppleHealthAdapter(FitnessDataTarget):
 
 
 class StravaAdapter(FitnessDataTarget):
-    STEP_LENGTH_M = 0.762  # ortalama adim uzunlugu ile mesafeden adim tahmini
+    STEP_LENGTH_M = 0.762  # ortalama adım uzunluğu ile mesafeden adım tahmini
 
     def __init__(self, service: StravaService) -> None:
         self._service = service
@@ -122,7 +122,7 @@ class FitbitAdapter(FitnessDataTarget):
 
 
 class CsvActivityAdapter(FitnessDataTarget):
-    """CSV'deki en son satiri normalize eder; metin -> int donusumunu ve dogrulamayi yapar."""
+    """CSV'deki en son satırı normalize eder; metin -> int dönüşümünü ve doğrulamayı yapar."""
 
     REQUIRED = ("steps", "active_kcal")
 
@@ -132,17 +132,17 @@ class CsvActivityAdapter(FitnessDataTarget):
     def get_normalized_activity(self) -> NormalizedActivity:
         rows = self._export.read_rows()
         if not rows:
-            raise ValueError("CSV dosyasinda veri satiri yok.")
+            raise ValueError("CSV dosyasında veri satırı yok.")
         row = rows[-1]
         for col in self.REQUIRED:
             if col not in row or row[col] is None or not row[col].strip():
-                raise ValueError(f"CSV'de '{col}' sutunu eksik veya bos.")
+                raise ValueError(f"CSV'de '{col}' sütunu eksik veya boş.")
         try:
             steps, kcal = int(row["steps"]), int(row["active_kcal"])
         except ValueError:
-            raise ValueError("CSV'de adim ve kalori degerleri tam sayi olmalidir.") from None
+            raise ValueError("CSV'de adım ve kalori değerleri tam sayı olmalıdır.") from None
         if steps < 0 or kcal < 0:
-            raise ValueError("CSV'de negatif deger olamaz.")
+            raise ValueError("CSV'de negatif değer olamaz.")
         return NormalizedActivity(steps, kcal, "CSV")
 
 
@@ -156,7 +156,7 @@ class SupplementAPIAdapter(SupplementCatalogTarget):
 
 
 class ActivityAggregator:
-    """Client: kaynak sayisindan bagimsiz, yalnizca Target arayuzunu bilir."""
+    """Client: kaynak sayısından bağımsız, yalnızca Target arayüzünü bilir."""
 
     def __init__(self, sources: list[FitnessDataTarget]) -> None:
         self._sources = list(sources)
@@ -168,10 +168,10 @@ class ActivityAggregator:
         return sum(a.burned_calories for a in self.collect())
 
     def consolidate(self) -> NormalizedActivity:
-        """Kaynaklar AYNI gunu raporladigi icin toplam degil ortalama alinir (cift sayimi onler)."""
+        """Kaynaklar AYNI günü raporladığı için toplam değil ortalama alınır (çift sayımı önler)."""
         acts = self.collect()
         if not acts:
-            raise ValueError("Birlestirilecek aktivite kaynagi yok.")
+            raise ValueError("Birleştirilecek aktivite kaynağı yok.")
         n = len(acts)
         return NormalizedActivity(round(sum(a.daily_steps for a in acts) / n),
                                   round(sum(a.burned_calories for a in acts) / n),

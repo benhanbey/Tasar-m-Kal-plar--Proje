@@ -1,8 +1,8 @@
-"""FACTORY METHOD kalibi (yaratimsal): seviyeye gore antrenman plani uretimi.
+"""FACTORY METHOD kalıbı (yaratımsal): seviyeye göre antrenman planı üretimi.
 
-Problem: Istemci kod (HyperCoachEngine) hangi plan sinifinin olusturulacagini bilmek
-zorunda kalirsa her yeni seviye icin istemci degisir. Factory Method, nesne yaratma
-sorumlulugunu Creator alt siniflarina birakir.
+Problem: İstemci kod (HyperCoachEngine) hangi plan sınıfının oluşturulacağını bilmek
+zorunda kalırsa her yeni seviye için istemci değişir. Factory Method, nesne yaratma
+sorumluluğunu Creator alt sınıflarına bırakır.
 
 Roller:
   Product         -> WorkoutPlan (ABC)
@@ -26,7 +26,7 @@ class WorkoutPlan(ABC):
 
     @abstractmethod
     def weekly_schedule(self) -> dict[str, tuple[str, ...]]:
-        """Gun adi -> egzersiz listesi."""
+        """Gün adı -> egzersiz listesi."""
 
     def days_per_week(self) -> int:
         return len(self.weekly_schedule())
@@ -44,7 +44,7 @@ class BeginnerWorkout(WorkoutPlan):
 
     def weekly_schedule(self) -> dict[str, tuple[str, ...]]:
         day = ("Squat", "Bench Press", "Barbell Row", "Overhead Press", "Plank")
-        return {"Pazartesi": day, "Carsamba": day, "Cuma": day}
+        return {"Pazartesi": day, "Çarşamba": day, "Cuma": day}
 
 
 class IntermediateWorkout(WorkoutPlan):
@@ -53,7 +53,7 @@ class IntermediateWorkout(WorkoutPlan):
     def weekly_schedule(self) -> dict[str, tuple[str, ...]]:
         upper = ("Bench Press", "Barbell Row", "Overhead Press", "Pull-Up", "Biceps Curl")
         lower = ("Squat", "Romanian Deadlift", "Leg Press", "Calf Raise")
-        return {"Pazartesi": upper, "Sali": lower, "Persembe": upper, "Cuma": lower}
+        return {"Pazartesi": upper, "Salı": lower, "Perşembe": upper, "Cuma": lower}
 
 
 class AdvancedWorkout(WorkoutPlan):
@@ -64,20 +64,20 @@ class AdvancedWorkout(WorkoutPlan):
         pull = ("Deadlift", "Barbell Row", "Pull-Up", "Biceps Curl")
         legs = ("Squat", "Romanian Deadlift", "Leg Press", "Calf Raise")
         return {
-            "Pazartesi": push, "Sali": pull, "Carsamba": legs,
-            "Persembe": push, "Cuma": pull, "Cumartesi": legs,
+            "Pazartesi": push, "Salı": pull, "Çarşamba": legs,
+            "Perşembe": push, "Cuma": pull, "Cumartesi": legs,
         }
 
 
 class WorkoutPlanCreator(ABC):
-    """Creator: factory method (create_plan) alt siniflarda uygulanir."""
+    """Creator: factory method (create_plan) alt sınıflarda uygulanır."""
 
     @abstractmethod
     def create_plan(self) -> WorkoutPlan: ...
 
     def describe_plan(self) -> str:
         plan = self.create_plan()
-        return f"{plan.split_name} - {plan.days_per_week()} gun/hafta"
+        return f"{plan.split_name} - {plan.days_per_week()} gün/hafta"
 
 
 class BeginnerPlanCreator(WorkoutPlanCreator):
@@ -106,4 +106,4 @@ def creator_for_level(level: Level) -> WorkoutPlanCreator:
     try:
         return _CREATOR_BY_LEVEL[level]()
     except KeyError:
-        raise ValueError(f"Gecersiz kullanici seviyesi: {level!r}") from None
+        raise ValueError(f"Geçersiz kullanıcı seviyesi: {level!r}") from None

@@ -1,8 +1,8 @@
-"""DECORATOR kalibi (yapisal): receteye calisma zamaninda davranis/kisit eklemek.
+"""DECORATOR kalıbı (yapısal): reçeteye çalışma zamanında davranış/kısıt eklemek.
 
-Problem: Bir recete bazen deload (hacim %10 dusur), bazen sakatlik kisiti (riskli
-egzersizleri cikar), bazen ikisi birden gerektirir. Her kombinasyon icin alt sinif
-(DeloadInjuryPrescription ...) patlamasi yerine, kisitlar birbirinin icine sarilir.
+Problem: Bir reçete bazen deload (hacim %10 düşür), bazen sakatlık kısıtı (riskli
+egzersizleri çıkar), bazen ikisi birden gerektirir. Her kombinasyon için alt sınıf
+(DeloadInjuryPrescription ...) patlaması yerine, kısıtlar birbirinin içine sarılır.
 
 Roller:
   Component          -> PrescriptionComponent (ABC)
@@ -18,7 +18,7 @@ from dataclasses import replace
 from ..config import ConfigurationManager
 from ..models import Prescription
 
-# Sakatlik bolgesi -> kacinilacak egzersizler
+# Sakatlık bölgesi -> kaçınılacak egzersizler
 INJURY_RESTRICTIONS: dict[str, frozenset[str]] = {
     "lower_back": frozenset({"Deadlift", "Barbell Row", "Romanian Deadlift", "Squat"}),
     "shoulder": frozenset({"Overhead Press", "Incline Dumbbell Press", "Bench Press"}),
@@ -51,7 +51,7 @@ class DeloadDecorator(PrescriptionDecorator):
         return replace(
             p,
             volume_multiplier=round(p.volume_multiplier * factor, 4),
-            notes=p.notes + ("Deload: hacim dusuruldu",),
+            notes=p.notes + ("Deload: hacim düşürüldü",),
         )
 
 
@@ -67,5 +67,5 @@ class InjuryRestrictionDecorator(PrescriptionDecorator):
             banned |= INJURY_RESTRICTIONS.get(injury, frozenset())
         kept = tuple(e for e in p.exercises if e not in banned)
         removed = [e for e in p.exercises if e in banned]
-        notes = p.notes + ((f"Sakatlik nedeniyle cikarildi: {', '.join(removed)}",) if removed else ())
+        notes = p.notes + ((f"Sakatlık nedeniyle çıkarıldı: {', '.join(removed)}",) if removed else ())
         return replace(p, exercises=kept, notes=notes)

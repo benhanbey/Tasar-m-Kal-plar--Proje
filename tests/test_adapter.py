@@ -37,7 +37,7 @@ def test_aggregator_works_with_any_target():
     assert agg.total_burned_calories() == 890
 
 
-# ---- Genisletme: Garmin, Fitbit, CSV ----
+# ---- Genişletme: Garmin, Fitbit, CSV ----
 from hypercoach.patterns.adapter import (CsvActivityAdapter, CsvActivityExport,  # noqa: E402
                                          FitbitAdapter, FitbitService, GarminAdapter,
                                          GarminConnectService)
@@ -50,7 +50,7 @@ def test_garmin_adapter():
 
 def test_fitbit_adapter_uses_active_calories_not_total():
     a = FitbitAdapter(FitbitService()).get_normalized_activity()
-    assert a == NormalizedActivity(8700, 610, "Fitbit")   # caloriesOut (2400) degil
+    assert a == NormalizedActivity(8700, 610, "Fitbit")   # caloriesOut (2400) değil
 
 
 def test_csv_adapter_takes_latest_row():
@@ -61,10 +61,10 @@ def test_csv_adapter_takes_latest_row():
 
 @pytest.mark.parametrize("text", [
     "date,steps,active_kcal\n",                     # veri yok
-    "date,steps\n2026-12-01,5000\n",                # sutun eksik
-    "date,steps,active_kcal\n2026-12-01,abc,300\n", # sayi degil
+    "date,steps\n2026-12-01,5000\n",                # sütun eksik
+    "date,steps,active_kcal\n2026-12-01,abc,300\n", # sayı değil
     "date,steps,active_kcal\n2026-12-01,-5,300\n",  # negatif
-    "date,steps,active_kcal\n2026-12-01,5000,\n",   # bos
+    "date,steps,active_kcal\n2026-12-01,5000,\n",   # boş
 ])
 def test_csv_adapter_rejects_bad_input(text):
     with pytest.raises(ValueError):

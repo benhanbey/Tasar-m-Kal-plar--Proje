@@ -15,11 +15,14 @@ from .supplements import recommend_supplements
 def main() -> None:
     user = UserProfile(age=22, weight_kg=80, height_cm=180, sex=Sex.MALE,
                        level=Level.INTERMEDIATE, goal=Goal.HYPERTROPHY, injuries=("knee",))
-    program = HyperCoachEngine().generate_program(user)
+    program = HyperCoachEngine().generate_program(
+        user, one_rep_maxes={"Bench Press": 100, "Barbell Row": 90})
     print(f"Plan: {program.plan.split_name} ({program.plan.days_per_week()} gun)")
     print(f"Recete: {program.prescription.sets}x{program.prescription.reps} @ {program.prescription.intensity}")
     print(f"Egzersizler: {', '.join(program.prescription.exercises)}")
     print(f"Notlar: {program.prescription.notes}")
+    for exercise, (low, high) in program.working_loads.items():
+        print(f"Çalışma yükü [{exercise}]: {low:g}-{high:g} kg")
     print(f"BMR={program.bmr:.0f} kcal, TDEE={program.tdee:.0f} kcal")
 
     acts = ActivityAggregator([AppleHealthAdapter(AppleHealthService()),

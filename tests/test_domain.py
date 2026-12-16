@@ -107,3 +107,11 @@ def test_measured_tdee_and_engine_integration(user):
     prog = HyperCoachEngine().generate_program(user, activity=NormalizedActivity(9000, 500, "Garmin"))
     assert prog.measured_tdee == pytest.approx(prog.bmr + 500)
     assert HyperCoachEngine().generate_program(user).measured_tdee is None
+
+
+def test_engine_computes_working_loads_from_one_rep_max(user):
+    prog = HyperCoachEngine().generate_program(user, one_rep_maxes={"Bench Press": 100, "Squat": 140})
+    assert prog.working_loads["Bench Press"] == (70.0, 80.0)
+    assert "Squat" in prog.working_loads
+    assert "Pull-Up" not in prog.working_loads                # 1RM verilmedi
+    assert HyperCoachEngine().generate_program(user).working_loads is None

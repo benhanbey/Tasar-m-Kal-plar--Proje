@@ -67,10 +67,20 @@ class Prescription:
     exercises: tuple[str, ...] = ()
     volume_multiplier: float = 1.0
     notes: tuple[str, ...] = field(default_factory=tuple)
+    intensity_pct: tuple[float, float] = (0.0, 0.0)  # 1RM'in oranı (alt, üst)
 
     @property
     def effective_sets(self) -> float:
         return round(self.sets * self.volume_multiplier, 2)
+
+    def working_load_kg(self, one_rep_max: float, step: float = 2.5) -> tuple[float, float]:
+        """Yoğunluk bandını kg'a çevirir; plaka adımına (varsayılan 2,5 kg) yuvarlar."""
+        if one_rep_max <= 0:
+            raise ValueError("1RM pozitif olmalıdır.")
+        low, high = self.intensity_pct
+        if high <= 0:
+            raise ValueError("Reçetede sayısal yoğunluk bandı tanımlı değil.")
+        return (round(one_rep_max * low / step) * step, round(one_rep_max * high / step) * step)
 
 
 @dataclass(frozen=True)

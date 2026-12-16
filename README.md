@@ -1,0 +1,109 @@
+# HyperCoach
+
+[![CI](https://github.com/benhanbey/Tasar-m-Kal-plar--Proje/actions/workflows/ci.yml/badge.svg)](https://github.com/benhanbey/Tasar-m-Kal-plar--Proje/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+
+**Yapay zekâ destekli, kişiselleştirilmiş antrenman ve takviye asistanı.**
+Nişantaşı Üniversitesi · Bilgisayar Mühendisliği · Yazılım Tasarım Kalıpları dersi dönem projesi
+(Yusuf Akça – 20232013086).
+
+## Amaç
+
+Çoğu fitness uygulaması herkese aynı programı verir; kullanıcının seviyesini, hedefini, sakatlıklarını
+ve gerçek antrenman performansını (RPE/RIR) hesaba katmaz. HyperCoach bu eksiği kapatan bir
+**çekirdek yazılım kütüphanesidir**:
+
+- Kullanıcının **seviyesine** (başlangıç/orta/ileri) ve **hedefine** (hipertrofi/güç/dayanıklılık) göre haftalık plan ve set–tekrar–yoğunluk reçetesi üretir.
+- **Sakatlık** bölgesine göre riskli egzersizleri çıkarır, gerektiğinde **deload** (hacim düşürme) uygular.
+- Her set girildiğinde **hacim yükünü, tahmini 1RM'i ve bir sonraki yük artışını** (progressive overload) anında günceller; yanlış girişler **geri alınabilir**.
+- Apple Health, Strava, Garmin, Fitbit ve CSV'den gelen aktiviteyi tek formata çevirir; sabit aktivite çarpanı yerine **ölçülen TDEE** hesaplar.
+- Protein açığına, kreatin ve kafeine yönelik **takviye önerisi** üretir.
+
+## Yöntem: tasarım kalıpları
+
+Projede **7 GoF kalıbı** vardır; üç grubun her birinden en az iki tane. Hepsi bu projede yazılmıştır
+(dilin hazır kalıpları ve lambda ile karşılama kullanılmamıştır), arayüzler `abc.ABC` ile tanımlıdır.
+
+| Grup | Kalıp | Dosya | Çözdüğü problem |
+|---|---|---|---|
+| Yaratımsal | **Factory Method** | [`patterns/factory_method.py`](src/hypercoach/patterns/factory_method.py) | Seviyeye göre plan nesnesi üretimi; istemci somut sınıfı bilmez |
+| Yaratımsal | **Singleton** | [`config.py`](src/hypercoach/config.py) | Fizyolojik eşiklerin tüm modüllerde tek ve tutarlı kaynaktan okunması |
+| Yapısal | **Adapter** | [`patterns/adapter.py`](src/hypercoach/patterns/adapter.py) | Apple Health / Strava / Garmin / Fitbit / CSV / takviye API'lerinin ortak formata uyarlanması |
+| Yapısal | **Decorator** | [`patterns/decorator.py`](src/hypercoach/patterns/decorator.py) | Reçeteye deload ve sakatlık kısıtlarının birleştirilebilir biçimde eklenmesi |
+| Davranışsal | **Strategy** | [`patterns/strategy.py`](src/hypercoach/patterns/strategy.py) | Hedefe göre farklı set–tekrar–yük hesaplama algoritması |
+| Davranışsal | **Observer** | [`patterns/observer.py`](src/hypercoach/patterns/observer.py) | Set girildiği anda hacim, 1RM ve yük önerisinin canlı güncellenmesi |
+| Davranışsal | **Command** | [`patterns/command.py`](src/hypercoach/patterns/command.py) | Set ekleme, egzersiz değiştirme ve deload işlemlerinde geri al / yinele |
+
+Katılımcı rolleri ve "kaldırılırsa ne bozulur" gerekçeleri: **[docs/PATTERNS.md](docs/PATTERNS.md)**
+
+## Mimari
+
+```mermaid
+flowchart LR
+    U[UserProfile] --> E[HyperCoachEngine]
+    E -->|Factory Method| P[WorkoutPlan]
+    E -->|Strategy| R[Prescription]
+    R -->|Decorator| D[Deload / Sakatlık kısıtı]
+    C[(ConfigurationManager<br/>Singleton)] -.eşikler.-> D
+    C -.eşikler.-> E
+    A[Garmin / Fitbit / CSV / Apple / Strava] -->|Adapter| N[NormalizedActivity]
+    N --> E
+    H[CommandHistory] -->|Command| S[WorkoutSession]
+    S -->|Observer| O[Hacim · 1RM · Yük önerisi]
+```
+
+## Hızlı başlangıç
+
+```bash
+git clone https://github.com/benhanbey/Tasar-m-Kal-plar--Proje.git
+cd Tasar-m-Kal-plar--Proje
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+python -m hypercoach.demo          # çalışan örnek
+pytest --cov=hypercoach            # testler ve kapsama
+```
+
+Gereksinim: Python 3.10+. Çalışma zamanı bağımlılığı yoktur. Ayrıntı: [docs/INSTALL.md](docs/INSTALL.md)
+
+### Kısa kullanım
+
+```python
+from hypercoach.engine import HyperCoachEngine
+from hypercoach.models import Goal, Level, Sex, UserProfile
+
+user = UserProfile(age=22, weight_kg=80, height_cm=180, sex=Sex.MALE,
+                   level=Level.INTERMEDIATE, goal=Goal.HYPERTROPHY, injuries=("knee",))
+program = HyperCoachEngine().generate_program(user)
+print(program.plan.split_name, program.prescription.exercises)
+```
+
+## Testler
+
+`pytest` ile çalışır; her kalıp için ayrı test dosyası vardır ve GitHub Actions
+([ci.yml](.github/workflows/ci.yml)) her push'ta Python 3.10 ve 3.12 ile testleri çalıştırır.
+Test planı ve sonuçlar: **[docs/TESTING.md](docs/TESTING.md)**
+
+## Proje yapısı
+
+```
+src/hypercoach/
+  models.py  physiology.py  progression.py  supplements.py  engine.py  demo.py
+  config.py                      # Singleton
+  patterns/
+    strategy.py  factory_method.py  adapter.py  observer.py  decorator.py  command.py
+tests/                           # kalıp başına bir test dosyası + alan mantığı
+docs/                            # kurulum, test, kalıp dokümanları, proje raporu
+.github/workflows/ci.yml         # sürekli entegrasyon
+```
+
+## Dokümanlar
+
+- [Kurulum](docs/INSTALL.md) · [Test](docs/TESTING.md) · [Tasarım kalıpları](docs/PATTERNS.md)
+- [Kapsamlı proje raporu](docs/HyperCoach_Kapsamli_Bitirme_Projesi_Raporu.docx)
+- [Command + Adapter ödev açıklaması](docs/ODEV_ACIKLAMA.docx)
+
+## Kapsam ve yol haritası
+
+Bu sürüm iş mantığı katmanını (FR-01…FR-05 çekirdeği) içerir. Garmin, Fitbit ve Strava servisleri
+sabit veri döndüren simülasyonlardır. Web API, mobil arayüz ve kalıcı veri katmanı gelecek çalışmadır.

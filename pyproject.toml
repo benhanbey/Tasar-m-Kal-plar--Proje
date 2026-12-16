@@ -5,9 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hypercoach"
 version = "0.1.0"
-description = "HyperCoach: kisisellestirilmis antrenman ve takviye asistani (GoF tasarim kalibi projesi)"
+description = "HyperCoach: kişiselleştirilmiş antrenman ve takviye asistanı (GoF tasarım kalıpları projesi)"
+readme = "README.md"
+authors = [{ name = "Yusuf Akça" }]
 requires-python = ">=3.10"
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/benhanbey/Tasar-m-Kal-plar--Proje"
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "pytest-cov>=4"]

@@ -6,12 +6,20 @@ uyarlanir (Object Adapter: composition).
 
 Roller:
   Target   -> FitnessDataTarget, SupplementCatalogTarget (ABC)
-  Adaptee  -> AppleHealthService, StravaService, ExternalSupplementAPI
-  Adapter  -> AppleHealthAdapter, StravaAdapter, SupplementAPIAdapter
+  Adaptee  -> AppleHealthService, StravaService, GarminConnectService, FitbitService,
+              CsvActivityExport, ExternalSupplementAPI
+  Adapter  -> AppleHealthAdapter, StravaAdapter, GarminAdapter, FitbitAdapter,
+              CsvActivityAdapter, SupplementAPIAdapter
   Client   -> ActivityAggregator
+
+NormalizedActivity.burned_calories her zaman AKTIF kalori (bazal metabolizma haric) demektir;
+bu yuzden Fitbit'in toplam 'caloriesOut' degeri degil 'activityCalories' alani kullanilir.
+Garmin, Fitbit ve Strava servisleri bu projede sabit veri donduren simulasyonlardir.
 """
 from __future__ import annotations
 
+import csv
+import io
 from abc import ABC, abstractmethod
 
 from ..models import NormalizedActivity, SupplementInfo
@@ -29,6 +37,28 @@ class StravaService:
 
     def fetch_latest_activity(self) -> dict:
         return {"distance_m": 5200.0, "calories": 410, "moving_time_s": 1800}
+
+
+class GarminConnectService:
+    def get_daily_summary(self) -> dict:
+        return {"totalSteps": 9800, "activeKilocalories": 520}
+
+
+class FitbitService:
+    """Ic ice (nested) JSON dondurur; 'caloriesOut' bazal dahil toplam kaloridir."""
+
+    def get_daily_activity(self) -> dict:
+        return {"summary": {"steps": 8700, "caloriesOut": 2400, "activityCalories": 610}}
+
+
+class CsvActivityExport:
+    """Kullanicinin elle aktardigi CSV (baslik: date,steps,active_kcal) - tum degerler metindir."""
+
+    def __init__(self, text: str) -> None:
+        self._text = text
+
+    def read_rows(self) -> list[dict[str, str]]:
+        return list(csv.DictReader(io.StringIO(self._text.strip())))
 
 
 class ExternalSupplementAPI:
@@ -73,6 +103,49 @@ class StravaAdapter(FitnessDataTarget):
         return NormalizedActivity(steps, int(raw["calories"]), "Strava")
 
 
+class GarminAdapter(FitnessDataTarget):
+    def __init__(self, service: GarminConnectService) -> None:
+        self._service = service
+
+    def get_normalized_activity(self) -> NormalizedActivity:
+        raw = self._service.get_daily_summary()
+        return NormalizedActivity(raw["totalSteps"], raw["activeKilocalories"], "Garmin")
+
+
+class FitbitAdapter(FitnessDataTarget):
+    def __init__(self, service: FitbitService) -> None:
+        self._service = service
+
+    def get_normalized_activity(self) -> NormalizedActivity:
+        summary = self._service.get_daily_activity()["summary"]
+        return NormalizedActivity(summary["steps"], summary["activityCalories"], "Fitbit")
+
+
+class CsvActivityAdapter(FitnessDataTarget):
+    """CSV'deki en son satiri normalize eder; metin -> int donusumunu ve dogrulamayi yapar."""
+
+    REQUIRED = ("steps", "active_kcal")
+
+    def __init__(self, export: CsvActivityExport) -> None:
+        self._export = export
+
+    def get_normalized_activity(self) -> NormalizedActivity:
+        rows = self._export.read_rows()
+        if not rows:
+            raise ValueError("CSV dosyasinda veri satiri yok.")
+        row = rows[-1]
+        for col in self.REQUIRED:
+            if col not in row or row[col] is None or not row[col].strip():
+                raise ValueError(f"CSV'de '{col}' sutunu eksik veya bos.")
+        try:
+            steps, kcal = int(row["steps"]), int(row["active_kcal"])
+        except ValueError:
+            raise ValueError("CSV'de adim ve kalori degerleri tam sayi olmalidir.") from None
+        if steps < 0 or kcal < 0:
+            raise ValueError("CSV'de negatif deger olamaz.")
+        return NormalizedActivity(steps, kcal, "CSV")
+
+
 class SupplementAPIAdapter(SupplementCatalogTarget):
     def __init__(self, api: ExternalSupplementAPI) -> None:
         self._api = api
@@ -93,3 +166,13 @@ class ActivityAggregator:
 
     def total_burned_calories(self) -> int:
         return sum(a.burned_calories for a in self.collect())
+
+    def consolidate(self) -> NormalizedActivity:
+        """Kaynaklar AYNI gunu raporladigi icin toplam degil ortalama alinir (cift sayimi onler)."""
+        acts = self.collect()
+        if not acts:
+            raise ValueError("Birlestirilecek aktivite kaynagi yok.")
+        n = len(acts)
+        return NormalizedActivity(round(sum(a.daily_steps for a in acts) / n),
+                                  round(sum(a.burned_calories for a in acts) / n),
+                                  "+".join(a.source for a in acts))

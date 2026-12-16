@@ -2,7 +2,11 @@
 from .engine import HyperCoachEngine
 from .models import Goal, Level, SetLog, Sex, UserProfile
 from .patterns.adapter import (ActivityAggregator, AppleHealthAdapter, AppleHealthService,
+                               CsvActivityAdapter, CsvActivityExport, FitbitAdapter,
+                               FitbitService, GarminAdapter, GarminConnectService,
                                StravaAdapter, StravaService)
+from .patterns.command import (ApplyDeloadCommand, CommandHistory, LogSetCommand,
+                               ProgramEditor, ReplaceExerciseCommand)
 from .patterns.observer import (OneRepMaxTracker, OverloadAdvisor, VolumeLoadTracker,
                                 WorkoutSession)
 from .supplements import recommend_supplements
@@ -33,6 +37,34 @@ def main() -> None:
 
     for r in recommend_supplements(user, dietary_protein_g=110):
         print(f"Takviye: {r.name} - {r.dose} - {r.timing}")
+
+    # --- Adapter genisletmesi: Garmin, Fitbit, CSV -> tek aktivite -> olculen TDEE ---
+    csv_text = "date,steps,active_kcal\n2026-12-14,8000,450\n2026-12-15,11000,600\n"
+    agg = ActivityAggregator([GarminAdapter(GarminConnectService()),
+                              FitbitAdapter(FitbitService()),
+                              CsvActivityAdapter(CsvActivityExport(csv_text))])
+    merged = agg.consolidate()
+    measured = HyperCoachEngine().generate_program(user, activity=merged)
+    print(f"Birlesik aktivite [{merged.source}]: {merged.daily_steps} adim, {merged.burned_calories} aktif kcal")
+    print(f"TDEE (sabit carpan)={measured.tdee:.0f} kcal, TDEE (olculen)={measured.measured_tdee:.0f} kcal")
+
+    # --- Command kalibi: geri al / yinele ---
+    session, vol = WorkoutSession(), VolumeLoadTracker()
+    session.attach(vol)
+    editor, history = ProgramEditor(program.prescription), CommandHistory()
+    history.execute(LogSetCommand(session, SetLog("Bench Press", 80, 8, 7)))
+    history.execute(LogSetCommand(session, SetLog("Bench Press", 90, 5, 9)))   # yanlis girildi
+    print(f"Iki set sonrasi hacim={vol.total:.0f} kg")
+    history.undo()
+    print(f"Geri al sonrasi hacim={vol.total:.0f} kg")
+    history.execute(ReplaceExerciseCommand(editor, "Pull-Up", "Lat Pulldown"))
+    history.execute(ApplyDeloadCommand(editor))
+    print(f"Deload sonrasi hacim carpani={editor.prescription.volume_multiplier}")
+    history.undo()
+    history.redo()
+    print("Komut gecmisi:")
+    for line in history.log:
+        print(f"  {line}")
 
 
 if __name__ == "__main__":

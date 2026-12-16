@@ -17,6 +17,13 @@ def tdee(bmr: float, activity_factor: float) -> float:
     return bmr * activity_factor
 
 
+def measured_tdee(bmr: float, active_kcal: float) -> float:
+    """Olculen TDEE = BMR + cihazdan gelen aktif kalori (sabit aktivite carpani yerine)."""
+    if active_kcal < 0:
+        raise ValueError("Aktif kalori negatif olamaz.")
+    return bmr + active_kcal
+
+
 def one_rep_max_brzycki(weight_kg: float, reps: int) -> float:
     """1RM = W / (1.0278 - 0.0278 * R); formul 1-30 tekrar icin gecerli kabul edilir."""
     if not 1 <= reps <= 30:

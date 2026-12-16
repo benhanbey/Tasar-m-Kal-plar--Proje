@@ -96,3 +96,14 @@ def test_demo_entrypoint_and_observer_edge(capsys):
     s.attach(o)
     s.log_set(SetLog("Run", 10, 40, 5))  # 30'dan fazla tekrar 1RM'e katilmaz
     assert o.best == {}
+
+
+def test_measured_tdee_and_engine_integration(user):
+    from hypercoach.models import NormalizedActivity
+    from hypercoach.physiology import measured_tdee
+    assert measured_tdee(1805, 500) == 2305
+    with pytest.raises(ValueError):
+        measured_tdee(1805, -1)
+    prog = HyperCoachEngine().generate_program(user, activity=NormalizedActivity(9000, 500, "Garmin"))
+    assert prog.measured_tdee == pytest.approx(prog.bmr + 500)
+    assert HyperCoachEngine().generate_program(user).measured_tdee is None

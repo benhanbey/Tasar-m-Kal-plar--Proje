@@ -1,37 +1,60 @@
 # Tasarım Kalıpları ve Rol Eşlemesi
 
-Tüm arayüzler `abc.ABC` + `@abstractmethod` ile tanımlıdır. Hiçbir kalıp lambda/hazır dil yapısıyla
-karşılanmamıştır; çerçeve veya standart kütüphane kalıbı sayılmamıştır.
+Projede **7 GoF kalıbı** vardır: yaratımsal 2, yapısal 2, davranışsal 3. Hepsi bu projede yazılmıştır.
+Tüm arayüzler `abc.ABC` + `@abstractmethod` ile tanımlıdır; hiçbir kalıp lambda veya dilin hazır
+yapısıyla (yerleşik Observer/Iterator vb.) karşılanmamış, çerçeve kalıbı sayılmamıştır.
+Soyut arayüzlerin örneklenemediği testlerle doğrulanır.
 
 | Kalıp (Grup) | Rol | Sınıf | Dosya |
 |---|---|---|---|
-| **Strategy** (Davranışsal) | Strategy | `TrainingStrategy` | patterns/strategy.py |
+| **Strategy** (Davranışsal) | Strategy | `TrainingStrategy` | `patterns/strategy.py` |
 | | ConcreteStrategy | `HypertrophyStrategy`, `StrengthStrategy`, `EnduranceStrategy` | |
 | | Context | `WorkoutContext` | |
-| **Factory Method** (Yaratımsal) | Product | `WorkoutPlan` | patterns/factory_method.py |
+| **Observer** (Davranışsal) | Subject | `WorkoutSession` | `patterns/observer.py` |
+| | Observer | `SetLoggedObserver` | |
+| | ConcreteObserver | `VolumeLoadTracker`, `OneRepMaxTracker`, `OverloadAdvisor` | |
+| **Command** (Davranışsal) | Command | `Command` | `patterns/command.py` |
+| | ConcreteCommand | `LogSetCommand`, `ReplaceExerciseCommand`, `ApplyDeloadCommand` | |
+| | Receiver | `WorkoutSession`, `ProgramEditor` | |
+| | Invoker | `CommandHistory` | |
+| **Factory Method** (Yaratımsal) | Product | `WorkoutPlan` | `patterns/factory_method.py` |
 | | ConcreteProduct | `BeginnerWorkout`, `IntermediateWorkout`, `AdvancedWorkout` | |
-| | Creator | `WorkoutPlanCreator` (`create_plan` = factory method) | |
+| | Creator | `WorkoutPlanCreator` (`create_plan` = fabrika metodu) | |
 | | ConcreteCreator | `BeginnerPlanCreator`, `IntermediatePlanCreator`, `AdvancedPlanCreator` | |
-| **Singleton** (Yaratımsal) | Singleton | `ConfigurationManager` (çift kontrollü kilit) | config.py |
-| **Adapter** (Yapısal) | Target | `FitnessDataTarget`, `SupplementCatalogTarget` | patterns/adapter.py |
-| | Adaptee | `AppleHealthService`, `StravaService`, `ExternalSupplementAPI` | |
-| | Adapter | `AppleHealthAdapter`, `StravaAdapter`, `SupplementAPIAdapter` | |
+| **Singleton** (Yaratımsal) | Singleton | `ConfigurationManager` (çift kontrollü kilit) | `config.py` |
+| **Adapter** (Yapısal) | Target | `FitnessDataTarget`, `SupplementCatalogTarget` | `patterns/adapter.py` |
+| | Adaptee | `AppleHealthService`, `StravaService`, `GarminConnectService`, `FitbitService`, `CsvActivityExport`, `ExternalSupplementAPI` | |
+| | Adapter | `AppleHealthAdapter`, `StravaAdapter`, `GarminAdapter`, `FitbitAdapter`, `CsvActivityAdapter`, `SupplementAPIAdapter` | |
 | | Client | `ActivityAggregator` | |
-| **Decorator** (Yapısal) | Component | `PrescriptionComponent` | patterns/decorator.py |
+| **Decorator** (Yapısal) | Component | `PrescriptionComponent` | `patterns/decorator.py` |
 | | ConcreteComponent | `BasePrescription` | |
 | | Decorator | `PrescriptionDecorator` | |
 | | ConcreteDecorator | `DeloadDecorator`, `InjuryRestrictionDecorator` | |
-| **Observer** (Davranışsal) | Subject | `WorkoutSession` | patterns/observer.py |
-| | Observer | `SetLoggedObserver` | |
-| | ConcreteObserver | `VolumeLoadTracker`, `OneRepMaxTracker`, `OverloadAdvisor` | |
 
-## "Kaldırılırsa tasarım nasıl bozulur?" (gerçek problem gerekçesi)
-- **Strategy:** Kaldırılırsa `HyperCoachEngine` içinde hedefe göre if-elif zinciri oluşur; her yeni hedef motoru değiştirir.
-- **Factory Method:** Kaldırılırsa motor üç plan sınıfını doğrudan tanır; yeni seviye motoru değiştirir.
-- **Singleton:** Kaldırılırsa her modül kendi eşik kopyasını tutar; `deload_volume_factor` gibi bir ayar değişikliği yalnızca bir modüle yansır.
-- **Adapter:** Kaldırılırsa `ActivityAggregator` her servisin alan adını/birimini bilmek zorunda kalır.
-- **Decorator:** Kaldırılırsa deload × sakatlık × ... kombinasyonları için alt sınıf patlaması olur.
-- **Observer:** Kaldırılırsa `WorkoutSession` hacim/1RM/öneri hesaplayıcılarına sıkı bağlanır; yeni grafik eklemek oturumu değiştirir.
+## Her kalıp hangi gerçek problemi çözüyor?
+
+- **Strategy:** Hipertrofi (hacim odaklı), güç (yoğunluk odaklı) ve dayanıklılık (kısa dinlenmeli devre) aynı kullanıcı profilinden **farklı formüllerle** reçete üretir. Kaldırılırsa motorda hedefe göre if-elif zinciri oluşur; her yeni hedef motoru değiştirir.
+- **Observer:** Set girildiği anda hacim, 1RM ve yük önerisi güncellenir. Kaldırılırsa `WorkoutSession` hesaplayıcılara sıkı bağlanır; yeni bir grafik eklemek oturumu değiştirir.
+- **Command:** Yanlış girilen set veya istenmeyen egzersiz değişikliği geri alınır/yinelenir. Kaldırılırsa her işlem için ayrı ters kod gerekir ve işlem geçmişi tutulamaz.
+- **Factory Method:** Seviyeye göre plan üretimi. Kaldırılırsa motor üç plan sınıfını doğrudan tanır; yeni seviye motoru değiştirir.
+- **Singleton:** Fizyolojik eşikler tek kaynaktan okunur. Kaldırılırsa her modül kendi kopyasını tutar; `deload_volume_factor` gibi bir ayar yalnızca bir modüle yansır.
+- **Adapter:** Apple Health, Strava, Garmin, Fitbit ve CSV farklı şema/birim kullanır (Fitbit `caloriesOut` bazal kaloriyi de içerir). Kaldırılırsa `ActivityAggregator` her kaynağın alan adlarını bilmek zorunda kalır.
+- **Decorator:** Deload, sakatlık kısıtı ve benzerleri birbirinin içine sarılır. Kaldırılırsa kombinasyon başına alt sınıf patlaması olur.
+
+## Benzer kalıplardan ayrım
+
+| Karıştırılabilecek | Fark |
+|---|---|
+| Command ↔ Strategy | Strategy "nasıl hesaplanır" algoritmasıdır; durumsuzdur, geçmişi tutulmaz. Command bir isteği parametreleriyle nesneleştirir, `undo()` taşır ve geçmişte saklanır. |
+| Command ↔ Memento | Memento durumun anlık görüntüsünü saklar; Command ters işlemi tanımlar. |
+| Command ↔ Observer | Observer olayı birden çok dinleyiciye yayar; Command tek bir isteği nesneleştirir. Projede birlikte çalışırlar. |
+| Adapter ↔ Facade | Facade karmaşık alt sistem için yeni bir arayüz tanımlar; Adapter var olan arayüzü istemcinin beklediği `Target`'a çevirir. |
+| Adapter ↔ Decorator/Proxy | Decorator ve Proxy arayüzü korur; Adapter arayüzü değiştirir. |
+| Decorator ↔ Strategy | Decorator nesnenin çıktısını sarmalayarak değiştirir (kombine edilebilir); Strategy algoritmanın tamamını değiştirir. |
 
 ## Kalıpların motorda birleşimi (`engine.py`)
-`creator_for_level` (Factory Method) → `WorkoutContext` (Strategy) → `BasePrescription` + dekoratörler (Decorator; kalıplar `ConfigurationManager` Singleton'ını okur). Canlı antrenmanda `WorkoutSession` (Observer) ve dış veride `ActivityAggregator` (Adapter) devreye girer.
+
+`creator_for_level` (Factory Method) → `WorkoutContext` (Strategy) → `BasePrescription` + dekoratörler
+(Decorator); eşikler `ConfigurationManager`'dan (Singleton) okunur. Canlı antrenmanda `CommandHistory`
+(Command) komutları çalıştırır, `WorkoutSession` (Observer) gözlemcileri günceller; dış veride
+`ActivityAggregator` (Adapter) kaynakları tek aktiviteye indirger.

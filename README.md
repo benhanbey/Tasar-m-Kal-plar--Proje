@@ -82,6 +82,7 @@ print(program.plan.split_name, program.prescription.exercises)
 
 `pytest` ile çalışır; her kalıp için ayrı test dosyası vardır ve GitHub Actions
 ([ci.yml](.github/workflows/ci.yml)) her push'ta Python 3.10 ve 3.12 ile testleri çalıştırır.
+Güncel sonuç: **69 test fonksiyonu, 88 test durumu (parametreli dahil), satır kapsaması %99.**
 Test planı ve sonuçlar: **[docs/TESTING.md](docs/TESTING.md)**
 
 ## Proje yapısı

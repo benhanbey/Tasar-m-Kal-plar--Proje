@@ -26,13 +26,15 @@ Her kalıp için ayrı dosya vardır; alan mantığı ve motor entegrasyonu `tes
 | `test_decorator.py` | Decorator | 6 | 6 | Deload %10; sakatlık kısıtı; dekoratörler her sırada birleşir; Singleton ayarını okur |
 | `test_singleton.py` | Singleton | 5 | 5 | Tek örnek; 30 thread altında tek örnek; bilinmeyen anahtar reddi; `reset` |
 | `test_command.py` | Command | 11 | 11 | Komut soyut; execute/undo/redo; geri almada Observer'ların güncellenmesi; yeni komut redo'yu temizler; geçmiş sınırı |
+| `test_composite.py` | Composite | 14 | 14 | Arayüz soyut; yaprak ve grup aynı arayüzle hesaplanır; özyinelemeli toplam; döngü reddi; süperset süresi; plandan ağaç üretimi; sakatlık filtresi |
+| `test_facade.py` | Facade | 9 | 9 | Program üretimi alt sistemleri birleştirir; aktivite kaynakları birleşir; oturum başlamadan hata; log/undo/redo ve özet; program düzenleme; oturum sıfırlama |
 | `test_domain.py` | Alan mantığı | 15 | 20 | BMR/TDEE, Brzycki 1RM, hacim yükü, RPE/RIR kuralı, takviye motoru, ölçülen TDEE, 1RM'den yük, motorun kalıpları birleştirmesi, demo |
-| **Toplam** | | **69** | **88** | |
+| **Toplam** | | **92** | **111** | |
 
 ## Sonuçlar (Python 3.13, pytest 9.1)
 
-- **88 test geçti, 0 başarısız.**
-- **Satır kapsama: %99** (613 ifade, 1 kaçan: `demo.py` içindeki `__main__` koruması).
+- **111 test geçti, 0 başarısız.**
+- **Satır kapsama: %99** (766 ifade, 3 kaçan: `demo.py` `__main__` koruması ve `composite.py` içinde 2 satır).
 
 ## RPE/RIR kural tablosu (testle doğrulanır)
 

@@ -17,11 +17,13 @@ ve gerçek antrenman performansını (RPE/RIR) hesaba katmaz. HyperCoach bu eksi
 - **Sakatlık** bölgesine göre riskli egzersizleri çıkarır, gerektiğinde **deload** (hacim düşürme) uygular.
 - Her set girildiğinde **hacim yükünü, tahmini 1RM'i ve bir sonraki yük artışını** (progressive overload) anında günceller; yanlış girişler **geri alınabilir**.
 - Apple Health, Strava, Garmin, Fitbit ve CSV'den gelen aktiviteyi tek formata çevirir; sabit aktivite çarpanı yerine **ölçülen TDEE** hesaplar.
+- Programı **ağaç** olarak (program → gün → egzersiz) modeller; günlük süreyi ve egzersiz başına haftalık seti hesaplar.
+- Tüm akışı tek **Facade** üzerinden sunar.
 - Protein açığına, kreatin ve kafeine yönelik **takviye önerisi** üretir.
 
 ## Yöntem: tasarım kalıpları
 
-Projede **7 GoF kalıbı** vardır; üç grubun her birinden en az iki tane. Hepsi bu projede yazılmıştır
+Projede **9 GoF kalıbı** vardır; üç grubun her birinden en az iki tane. Hepsi bu projede yazılmıştır
 (dilin hazır kalıpları ve lambda ile karşılama kullanılmamıştır), arayüzler `abc.ABC` ile tanımlıdır.
 
 | Grup | Kalıp | Dosya | Çözdüğü problem |
@@ -29,6 +31,8 @@ Projede **7 GoF kalıbı** vardır; üç grubun her birinden en az iki tane. Hep
 | Yaratımsal | **Factory Method** | [`patterns/factory_method.py`](src/hypercoach/patterns/factory_method.py) | Seviyeye göre plan nesnesi üretimi; istemci somut sınıfı bilmez |
 | Yaratımsal | **Singleton** | [`config.py`](src/hypercoach/config.py) | Fizyolojik eşiklerin tüm modüllerde tek ve tutarlı kaynaktan okunması |
 | Yapısal | **Adapter** | [`patterns/adapter.py`](src/hypercoach/patterns/adapter.py) | Apple Health / Strava / Garmin / Fitbit / CSV / takviye API'lerinin ortak formata uyarlanması |
+| Yapısal | **Composite** | [`patterns/composite.py`](src/hypercoach/patterns/composite.py) | Program → gün → egzersiz ağacında toplam set, süre ve haftalık hacmin her düzeyde aynı arayüzle hesaplanması |
+| Yapısal | **Facade** | [`patterns/facade.py`](src/hypercoach/patterns/facade.py) | Motor, adapter'lar, gözlemciler ve komut geçmişi için tek ve basit giriş noktası |
 | Yapısal | **Decorator** | [`patterns/decorator.py`](src/hypercoach/patterns/decorator.py) | Reçeteye deload ve sakatlık kısıtlarının birleştirilebilir biçimde eklenmesi |
 | Davranışsal | **Strategy** | [`patterns/strategy.py`](src/hypercoach/patterns/strategy.py) | Hedefe göre farklı set–tekrar–yük hesaplama algoritması |
 | Davranışsal | **Observer** | [`patterns/observer.py`](src/hypercoach/patterns/observer.py) | Set girildiği anda hacim, 1RM ve yük önerisinin canlı güncellenmesi |
@@ -50,6 +54,10 @@ flowchart LR
     N --> E
     H[CommandHistory] -->|Command| S[WorkoutSession]
     S -->|Observer| O[Hacim · 1RM · Yük önerisi]
+    R -->|Composite| T[Program ağacı: gün → egzersiz]
+    F[HyperCoachFacade] -.tek giriş.-> E
+    F -.-> H
+    F -.-> N
 ```
 
 ## Hızlı başlangıç
@@ -69,20 +77,21 @@ Gereksinim: Python 3.10+. Çalışma zamanı bağımlılığı yoktur. Ayrıntı
 ### Kısa kullanım
 
 ```python
-from hypercoach.engine import HyperCoachEngine
 from hypercoach.models import Goal, Level, Sex, UserProfile
+from hypercoach.patterns.facade import HyperCoachFacade
 
 user = UserProfile(age=22, weight_kg=80, height_cm=180, sex=Sex.MALE,
                    level=Level.INTERMEDIATE, goal=Goal.HYPERTROPHY, injuries=("knee",))
-program = HyperCoachEngine().generate_program(user)
-print(program.plan.split_name, program.prescription.exercises)
+app = HyperCoachFacade()
+program = app.create_program(user)
+print(program.plan.split_name, program.schedule.total_sets(), "set/hafta")
 ```
 
 ## Testler
 
 `pytest` ile çalışır; her kalıp için ayrı test dosyası vardır ve GitHub Actions
 ([ci.yml](.github/workflows/ci.yml)) her push'ta Python 3.10 ve 3.12 ile testleri çalıştırır.
-Güncel sonuç: **69 test fonksiyonu, 88 test durumu (parametreli dahil), satır kapsaması %99.**
+Güncel sonuç: **92 test fonksiyonu, 111 test durumu (parametreli dahil), satır kapsaması %99.**
 Test planı ve sonuçlar: **[docs/TESTING.md](docs/TESTING.md)**
 
 ## Proje yapısı
@@ -92,7 +101,8 @@ src/hypercoach/
   models.py  physiology.py  progression.py  supplements.py  engine.py  demo.py
   config.py                      # Singleton
   patterns/
-    strategy.py  factory_method.py  adapter.py  observer.py  decorator.py  command.py
+    strategy.py  factory_method.py  adapter.py  observer.py  decorator.py
+    command.py  composite.py  facade.py
 tests/                           # kalıp başına bir test dosyası + alan mantığı
 docs/                            # kurulum, test, kalıp dokümanları, proje raporu
 .github/workflows/ci.yml         # sürekli entegrasyon
@@ -103,6 +113,7 @@ docs/                            # kurulum, test, kalıp dokümanları, proje ra
 - [Kurulum](docs/INSTALL.md) · [Test](docs/TESTING.md) · [Tasarım kalıpları](docs/PATTERNS.md)
 - [Kapsamlı proje raporu](docs/HyperCoach_Kapsamli_Bitirme_Projesi_Raporu.docx)
 - [Command + Adapter ödev açıklaması](docs/ODEV_ACIKLAMA.docx)
+- [Facade + Composite ödev açıklaması](docs/ODEV_ACIKLAMA_FACADE_COMPOSITE.docx)
 
 ## Kapsam ve yol haritası
 

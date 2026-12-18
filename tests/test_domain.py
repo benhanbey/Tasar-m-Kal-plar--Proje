@@ -87,7 +87,7 @@ def test_demo_runs(capsys):
     from hypercoach import demo
     demo.main()
     out = capsys.readouterr().out
-    assert "Plan: Upper/Lower" in out and "Takviye:" in out
+    assert "Plan: Upper/Lower" in out and "Takviye:" in out and "Program ağacı" in out
 
 
 def test_demo_entrypoint_and_observer_edge(capsys):

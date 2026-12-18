@@ -22,6 +22,7 @@ _DEFAULTS: dict[str, Any] = {
     "caffeine_mg_per_kg_min": 3.0,
     "caffeine_mg_per_kg_max": 6.0,
     "caffeine_lead_minutes": 45,
+    "set_work_seconds": 40,           # bir setin ortalama çalışma süresi (süre tahmini için)
 }
 
 

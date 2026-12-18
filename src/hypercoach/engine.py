@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from typing import Mapping, Optional
 
 from .models import NormalizedActivity, Prescription, UserProfile
+from .patterns.composite import TrainingProgram, build_program_tree
 from .patterns.decorator import (BasePrescription, DeloadDecorator,
                                  InjuryRestrictionDecorator, PrescriptionComponent)
 from .patterns.factory_method import WorkoutPlan, creator_for_level
@@ -23,6 +24,7 @@ class Program:
     tdee: float
     measured_tdee: Optional[float] = None  # cihaz verisi verildiyse BMR + aktif kalori
     working_loads: Optional[dict[str, tuple[float, float]]] = None  # egzersiz -> (alt, üst) kg
+    schedule: Optional[TrainingProgram] = None  # Composite: program → gün → egzersiz ağacı
 
 
 class HyperCoachEngine:
@@ -46,4 +48,5 @@ class HyperCoachEngine:
         if one_rep_maxes:
             loads = {e: prescription.working_load_kg(one_rep_maxes[e])
                      for e in prescription.exercises if e in one_rep_maxes}
-        return Program(plan, prescription, bmr, tdee(bmr, user.activity_factor), measured, loads)
+        schedule = build_program_tree(plan, prescription)                    # Composite
+        return Program(plan, prescription, bmr, tdee(bmr, user.activity_factor), measured, loads, schedule)

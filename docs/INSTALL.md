@@ -9,7 +9,7 @@
 
 1. **Depoyu klonlayın**
    ```bash
-   git clone <REPO_URL> hypercoach
+   git clone https://github.com/benhanbey/Tasar-m-Kal-plar--Proje.git hypercoach
    cd hypercoach
    ```
 2. **Sanal ortam oluşturun**

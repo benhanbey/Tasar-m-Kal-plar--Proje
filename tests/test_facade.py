@@ -83,3 +83,18 @@ def test_start_workout_resets_previous_session(started, user):
     started.start_workout(started.create_program(user))
     assert started.summary().sets_logged == 0 and started.summary().volume_kg == 0
 
+
+def test_injury_and_deload_reach_program_tree(app):
+    """Facade'dan verilen kısıtlar Composite ağacının her düzeyine yansır."""
+    def profile(*injuries):
+        return UserProfile(age=25, weight_kg=80, height_cm=180, sex=Sex.MALE,
+                           level=Level.INTERMEDIATE, goal=Goal.HYPERTROPHY, injuries=injuries)
+
+    injured = app.create_program(profile("knee")).schedule
+    assert not {"Squat", "Leg Press"} & set(injured.exercise_names())
+    assert injured.total_sets() < app.create_program(profile()).schedule.total_sets()
+
+    deloaded = app.create_program(profile("knee"), deload=True).schedule
+    assert deloaded.total_sets() == pytest.approx(injured.total_sets() * 0.9)
+    for normal_day, deload_day in zip(injured.children, deloaded.children):
+        assert deload_day.total_sets() == pytest.approx(normal_day.total_sets() * 0.9)

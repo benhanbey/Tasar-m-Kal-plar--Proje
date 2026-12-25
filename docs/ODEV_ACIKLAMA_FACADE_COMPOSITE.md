@@ -58,6 +58,6 @@ sınıfları Facade'dan haberdar değildir. Abstract Factory ürün aileleri
 
 **4. Doğrulama**
 
-Yeni özellikler 23 yeni testle doğrulandı (toplam 111 test durumu, %99
+Yeni özellikler 24 yeni testle doğrulandı (toplam 112 test durumu, %99
 kapsama). Değişiklikler GitHub deposunda farklı günlerde yapılan
 commit'lerle sunulmuştur.

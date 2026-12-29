@@ -32,7 +32,7 @@ Soyut arayüzlerin örneklenemediği testlerle doğrulanır.
 | | Client | `build_program_tree`, `HyperCoachEngine` | |
 | **Facade** (Yapısal) | Facade | `HyperCoachFacade` | `patterns/facade.py` |
 | | Subsystem | `HyperCoachEngine`, `ActivityAggregator`, `WorkoutSession`, gözlemciler, `CommandHistory`, `ProgramEditor`, `recommend_supplements` | |
-| | Client | `demo.py` | |
+| | Client | `gui.py`, `demo.py` | |
 | **Decorator** (Yapısal) | Component | `PrescriptionComponent` | `patterns/decorator.py` |
 | | ConcreteComponent | `BasePrescription` | |
 | | Decorator | `PrescriptionDecorator` | |

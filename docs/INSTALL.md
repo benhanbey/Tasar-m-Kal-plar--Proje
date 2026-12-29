@@ -26,6 +26,12 @@
    ```
    Beklenen çıktının ilk satırı: `Plan: Upper/Lower (4 gün)`
 
+5. **Uygulamayı açın**
+   ```bash
+   python -m hypercoach.gui
+   ```
+   Linux'ta `tkinter` ayrı bir pakettir (ör. `sudo apt install python3-tk`).
+
 ## Sık karşılaşılan sorunlar
 | Belirti | Çözüm |
 |---|---|

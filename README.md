@@ -68,7 +68,8 @@ cd Tasar-m-Kal-plar--Proje
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-python -m hypercoach.demo          # çalışan örnek
+python -m hypercoach.gui           # bilgi girişli masaüstü arayüzü
+python -m hypercoach.demo          # hazır örnek kullanıcıyla konsol çıktısı
 pytest --cov=hypercoach            # testler ve kapsama
 ```
 
@@ -91,7 +92,7 @@ print(program.plan.split_name, program.schedule.total_sets(), "set/hafta")
 
 `pytest` ile çalışır; her kalıp için ayrı test dosyası vardır ve GitHub Actions
 ([ci.yml](.github/workflows/ci.yml)) her push'ta Python 3.10 ve 3.12 ile testleri çalıştırır.
-Güncel sonuç: **93 test fonksiyonu, 112 test durumu (parametreli dahil), satır kapsaması %99.**
+Güncel sonuç: **108 test fonksiyonu, 142 test durumu (parametreli dahil), satır kapsaması %99.**
 Test planı ve sonuçlar: **[docs/TESTING.md](docs/TESTING.md)**
 
 ## Proje yapısı
@@ -99,6 +100,8 @@ Test planı ve sonuçlar: **[docs/TESTING.md](docs/TESTING.md)**
 ```
 src/hypercoach/
   models.py  physiology.py  progression.py  supplements.py  engine.py  demo.py
+  gui.py  forms.py  motivation.py  # masaüstü arayüzü, girdi doğrulama, motivasyon iletileri
+  assets/                        # arayüz görseli
   config.py                      # Singleton
   patterns/
     strategy.py  factory_method.py  adapter.py  observer.py  decorator.py
@@ -118,4 +121,4 @@ docs/                            # kurulum, test, kalıp dokümanları, proje ra
 ## Kapsam ve yol haritası
 
 Bu sürüm iş mantığı katmanını (FR-01…FR-05 çekirdeği) içerir. Garmin, Fitbit ve Strava servisleri
-sabit veri döndüren simülasyonlardır. Web API, mobil arayüz ve kalıcı veri katmanı gelecek çalışmadır.
+sabit veri döndüren simülasyonlardır. Masaüstü arayüzü (tkinter) kullanıcı bilgilerini alıp program ve takviye önerir. Web API, mobil arayüz ve kalıcı veri katmanı gelecek çalışmadır.

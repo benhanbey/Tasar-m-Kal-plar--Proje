@@ -29,12 +29,15 @@ Her kalıp için ayrı dosya vardır; alan mantığı ve motor entegrasyonu `tes
 | `test_composite.py` | Composite | 14 | 14 | Arayüz soyut; yaprak ve grup aynı arayüzle hesaplanır; özyinelemeli toplam; döngü reddi; süperset süresi; plandan ağaç üretimi; sakatlık filtresi |
 | `test_facade.py` | Facade | 10 | 10 | Program üretimi alt sistemleri birleştirir; sakatlık ve deload Composite ağacına yansır; aktivite kaynakları birleşir; oturum başlamadan hata; log/undo/redo ve özet; program düzenleme; oturum sıfırlama |
 | `test_domain.py` | Alan mantığı | 15 | 20 | BMR/TDEE, Brzycki 1RM, hacim yükü, RPE/RIR kuralı, takviye motoru, ölçülen TDEE, 1RM'den yük, motorun kalıpları birleştirmesi, demo |
-| **Toplam** | | **93** | **112** | |
+| `test_forms.py` | Arayüz girdileri | 5 | 15 | Form metinleri profile dönüşür; hatalı giriş anlaşılır iletiyle reddedilir; program satırları; set sonrası öneri |
+| `test_gui.py` | Masaüstü arayüzü | 7 | 7 | Bilgi girilince program ve takviye görünür; bilgi değişince sonuç değişir; eksik bilgi uyarısı; set kaydı ve geri alma; karşılama ekranı; günlük ilerleme halkası; 72 seviye–hedef–sakatlık birleşimi (ekran yoksa atlanır) |
+| `test_motivation.py` | Motivasyon iletileri | 3 | 8 | Her hedefin iletisi var; hedefi aşan set sayılmaz; ileti duruma göre değişir, RPE 10’da dinlenme önerilir |
+| **Toplam** | | **108** | **142** | |
 
-## Sonuçlar (Python 3.13, pytest 9.1)
+## Sonuçlar (Python 3.11, pytest 9.2)
 
-- **112 test geçti, 0 başarısız.**
-- **Satır kapsama: %99** (766 ifade, 3 kaçan: `demo.py` `__main__` koruması ve `composite.py` içinde 2 satır).
+- **142 test geçti, 0 başarısız.**
+- **Satır kapsama: %99** (1139 ifade, 15 kaçan: `gui.py` pencere açılışı ve kaydırma çubuğu, `demo.py` `__main__` koruması ve `composite.py` içinde 1 satır).
 
 ## RPE/RIR kural tablosu (testle doğrulanır)
 

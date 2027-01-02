@@ -21,9 +21,10 @@ kalırdı.
 arayüzünü ExerciseItem (yaprak) ve ProgramGroup (WorkoutDay,
 SupersetBlock, TrainingProgram) uygular. Toplam set, tahmini süre ve
 egzersiz başına haftalık hacim her düzeyde aynı çağrıyla hesaplanır: "bu
-gün kaç dakika?", "haftada kaç set bench press?". SupersetBlock
-dinlenmeyi tur başına bir kez saydığı için araya yeni bir düzey girse
-hesaplayıcılar değişmez. Motor, sakatlık kısıtına uyan ağacı
+gün kaç dakika?", "haftada kaç set bench press?". Süperset seçeneği
+(use_supersets) ağaca SupersetBlock düzeyini ekler: set sayısı aynı
+kalır, dinlenme tur başına bir kez sayıldığı için süre kısalır,
+toplamları hesaplayan kod değişmez. Motor, sakatlık kısıtına uyan ağacı
 Program.schedule olarak üretir; set süresi Singleton konfigürasyonundan
 okunur.
 
@@ -31,8 +32,8 @@ okunur.
 (aktivite kaynaklarını birleştirme, ölçülen TDEE, çalışma yükleri),
 takviye planı ve canlı antrenmanı (set kaydı, egzersiz değiştirme,
 deload, geri al/yinele, özet) küçük bir arayüzle sunar. Gözlemcileri ve
-komut geçmişini bağlamak Facade'ın işidir; demo.py yalnızca Facade'ı
-kullanır. Alt sistem sınıfları yine doğrudan kullanılabilir.
+komut geçmişini bağlamak Facade'ın işidir; gui.py ve demo.py yalnızca
+Facade'ı kullanır. Alt sistem sınıfları yine doğrudan kullanılabilir.
 
 **3. Benzer kalıplardan ayrım**
 
@@ -58,6 +59,6 @@ sınıfları Facade'dan haberdar değildir. Abstract Factory ürün aileleri
 
 **4. Doğrulama**
 
-Yeni özellikler 24 yeni testle doğrulandı (toplam 112 test durumu, %99
-kapsama). Değişiklikler GitHub deposunda farklı günlerde yapılan
+Yeni özellikler 30 testle doğrulandı (projede toplam 149 test durumu,
+%99 kapsama). Değişiklikler GitHub deposunda farklı günlerde yapılan
 commit'lerle sunulmuştur.

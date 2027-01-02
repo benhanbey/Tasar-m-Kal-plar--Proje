@@ -1,7 +1,7 @@
 # Kurulum Dokümanı
 
 ## Gereksinimler
-- Python **3.10 veya üzeri** (3.13 ile test edildi)
+- Python **3.10 veya üzeri** (CI: 3.10 ve 3.12; yerelde 3.15 ile test edildi)
 - git, pip
 - Harici çalışma zamanı bağımlılığı yoktur. Geliştirme için `pytest` ve `pytest-cov` gerekir.
 

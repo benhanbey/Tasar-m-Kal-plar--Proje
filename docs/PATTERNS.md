@@ -57,11 +57,10 @@ Soyut arayüzlerin örneklenemediği testlerle doğrulanır.
 | Command ↔ Strategy | Strategy "nasıl hesaplanır" algoritmasıdır; durumsuzdur, geçmişi tutulmaz. Command bir isteği parametreleriyle nesneleştirir, `undo()` taşır ve geçmişte saklanır. |
 | Command ↔ Memento | Memento durumun anlık görüntüsünü saklar; Command ters işlemi tanımlar. |
 | Command ↔ Observer | Observer olayı birden çok dinleyiciye yayar; Command tek bir isteği nesneleştirir. Projede birlikte çalışırlar. |
-| Adapter ↔ Facade | Facade karmaşık alt sistem için yeni bir arayüz tanımlar; Adapter var olan arayüzü istemcinin beklediği `Target`'a çevirir. |
+| Adapter ↔ Facade | Facade birden çok sınıfı koordine eden yeni ve daha basit bir arayüz tanımlar; Adapter var olan arayüzü istemcinin beklediği `Target`'a çevirir. |
 | Adapter ↔ Decorator/Proxy | Decorator ve Proxy arayüzü korur; Adapter arayüzü değiştirir. |
 | Composite ↔ Decorator | Decorator tek nesneyi sarıp davranış ekler; Composite birden çok çocuğu olan ağaç kurar ve sonucu çocuklardan üretir. |
 | Composite ↔ Iterator/Visitor | Iterator gezinmeyi, Visitor yeni işlem eklemeyi çözer; Composite "parça ve bütün aynı arayüzle" sorununu çözer. |
-| Facade ↔ Adapter | Adapter var olan arayüzü beklenen arayüze çevirir; Facade yeni ve daha basit bir arayüz sunar, birden çok sınıfı koordine eder. |
 | Facade ↔ Mediator | Mediator nesneler arası iletişimi merkezileştirir ve nesneler ondan haberdardır; alt sistem Facade'dan haberdar değildir. |
 | Decorator ↔ Strategy | Decorator nesnenin çıktısını sarmalayarak değiştirir (kombine edilebilir); Strategy algoritmanın tamamını değiştirir. |
 
@@ -73,3 +72,4 @@ Soyut arayüzlerin örneklenemediği testlerle doğrulanır.
 `ActivityAggregator` (Adapter) kaynakları tek aktiviteye indirger.
 
 `HyperCoachFacade` (Facade) bu akışın tamamını tek arayüzle sunar; `Program.schedule` (Composite) planı ve reçeteyi ağaca çevirir.
+`use_supersets=True` verilirse ağaca `SupersetBlock` düzeyi eklenir; toplam set ve süre hesaplayan kod değişmez.

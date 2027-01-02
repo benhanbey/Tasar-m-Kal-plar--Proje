@@ -38,8 +38,9 @@ def test_composite_aggregates_children_recursively():
     day.add(item("Bench Press", 3))
     program = TrainingProgram("Hafta")
     program.add(day)
-    program.add(WorkoutDay("Çarşamba"))
-    program._children[1].add(item("Squat", 2))
+    other_day = WorkoutDay("Çarşamba")
+    other_day.add(item("Squat", 2))
+    program.add(other_day)
     assert program.total_sets() == 9
     assert program.sets_by_exercise() == {"Squat": 6, "Bench Press": 3}
     assert program.exercise_names() == ["Squat", "Bench Press"]
@@ -120,3 +121,26 @@ def test_engine_builds_schedule_and_respects_injury():
     assert "Squat" not in names and "Leg Press" not in names
     assert prog.schedule.total_sets() > 0
     assert len(prog.schedule.children) == prog.plan.days_per_week()
+
+
+def test_supersets_shorten_program_without_changing_volume(user):
+    engine = HyperCoachEngine()
+    normal = engine.generate_program(user).schedule
+    fast = engine.generate_program(user, use_supersets=True).schedule
+    assert any(isinstance(c, SupersetBlock) for c in fast.children[0].children)
+    assert fast.sets_by_exercise() == normal.sets_by_exercise()
+    assert fast.estimated_minutes() < normal.estimated_minutes()
+
+
+def test_superset_needs_both_exercises():
+    rx = Prescription(3, "8-12", "x", 60, ("Bench Press", "Squat"))      # Barbell Row çıkarılmış
+    tree = build_program_tree(BeginnerWorkout(), rx, use_supersets=True)
+    assert all(isinstance(c, ExerciseItem) for day in tree.children for c in day.children)
+
+
+@pytest.mark.parametrize("level", list(Level))
+def test_supersets_help_at_every_level(level):
+    user = UserProfile(25, 80, 180, Sex.MALE, level, Goal.STRENGTH)
+    engine = HyperCoachEngine()
+    assert (engine.generate_program(user, use_supersets=True).schedule.estimated_minutes()
+            < engine.generate_program(user).schedule.estimated_minutes())

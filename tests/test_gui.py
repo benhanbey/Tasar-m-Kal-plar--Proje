@@ -66,6 +66,18 @@ def test_bilgi_degisince_sonuc_degisir(app):
     assert "Squat" in app.program_info.cget("text")
 
 
+def test_superset_secenegi_sureyi_kisaltir(app):
+    doldur(app)
+    app.supersets.set(True)
+    app.create_program()
+    rows = satirlar(app.program_table)
+    assert rows[0][1:] == ("Bench Press (süperset)", "4", "8-12", "Ara verme")
+    assert rows[1][1] == "Barbell Row (süperset)" and rows[1][4] == "90 sn"
+    assert app.program_tiles[1].cget("text") == "72"
+    assert int(app.program_tiles[2].cget("text")) < 156
+    assert "Bench Press" in app.targets["Pazartesi"]
+
+
 def test_eksik_bilgi_hata_verir(app):
     app.create_program()
     assert app.errors == ["Yaş alanına bir sayı gir."]

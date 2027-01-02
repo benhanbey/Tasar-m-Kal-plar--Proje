@@ -171,9 +171,12 @@ class HyperCoachApp(ttk.Frame):
         self.injuries = {name: tk.BooleanVar() for name in forms.INJURIES}
         for column, (name, var) in enumerate(self.injuries.items()):
             ttk.Checkbutton(box, text=name, variable=var).grid(row=14, column=column, sticky="w")
+        self.supersets = tk.BooleanVar()
+        ttk.Checkbutton(box, text="Süperset kullan (daha kısa antrenman)", variable=self.supersets).grid(
+            row=15, column=0, columnspan=3, sticky="w", pady=(8, 0))
         ttk.Button(box, text="Programımı Oluştur", style="Accent.TButton",
-                   command=self.create_program).grid(row=15, column=0, columnspan=3, sticky="ew",
-                                                     pady=(18, 0), ipady=5)
+                   command=self.create_program).grid(row=16, column=0, columnspan=3, sticky="ew",
+                                                     pady=(12, 0), ipady=5)
 
     # ---- sonuçlar ----
     def _build_results(self) -> None:
@@ -315,7 +318,7 @@ class HyperCoachApp(ttk.Frame):
         except ValueError as error:
             self.show_error(str(error))
             return
-        program = self.facade.create_program(user)
+        program = self.facade.create_program(user, use_supersets=self.supersets.get())
         p = program.prescription
         self.program_title.configure(text=f"Programın hazır: {program.plan.split_name}")
         low, high = (round(x * 100) for x in p.intensity_pct)

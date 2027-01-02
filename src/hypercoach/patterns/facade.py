@@ -11,7 +11,7 @@ Roller:
   Subsystem  -> HyperCoachEngine, ActivityAggregator, WorkoutSession, VolumeLoadTracker,
                 OneRepMaxTracker, OverloadAdvisor, CommandHistory, ProgramEditor,
                 recommend_supplements
-  Client     -> demo.py (ve ileride CLI/web arayüzü)
+  Client     -> gui.py, demo.py (ve ileride web arayüzü)
 """
 from __future__ import annotations
 
@@ -49,11 +49,12 @@ class HyperCoachFacade:
     # ---- program üretimi ----
     def create_program(self, user: UserProfile, *, deload: bool = False,
                        activity_sources: Sequence[FitnessDataTarget] = (),
-                       one_rep_maxes: Optional[Mapping[str, float]] = None) -> Program:
+                       one_rep_maxes: Optional[Mapping[str, float]] = None,
+                       use_supersets: bool = False) -> Program:
         """Plan, reçete, program ağacı ve (kaynak verildiyse) ölçülen TDEE'yi tek çağrıda üretir."""
         activity = ActivityAggregator(list(activity_sources)).consolidate() if activity_sources else None
         return self._engine.generate_program(user, deload=deload, activity=activity,
-                                             one_rep_maxes=one_rep_maxes)
+                                             one_rep_maxes=one_rep_maxes, use_supersets=use_supersets)
 
     def supplement_plan(self, user: UserProfile, dietary_protein_g: float,
                         training_time: str = "18:00") -> list[SupplementRecommendation]:

@@ -98,3 +98,9 @@ def test_injury_and_deload_reach_program_tree(app):
     assert deloaded.total_sets() == pytest.approx(injured.total_sets() * 0.9)
     for normal_day, deload_day in zip(injured.children, deloaded.children):
         assert deload_day.total_sets() == pytest.approx(normal_day.total_sets() * 0.9)
+
+
+def test_superset_option_is_forwarded(app, user):
+    fast, normal = app.create_program(user, use_supersets=True), app.create_program(user)
+    assert fast.schedule.total_sets() == normal.schedule.total_sets()
+    assert fast.schedule.estimated_minutes() < normal.schedule.estimated_minutes()

@@ -32,6 +32,12 @@ def main() -> None:
     for line in program.schedule.describe():
         print(f"  {line}")
 
+    fast = app.create_program(user, use_supersets=True).schedule
+    print(f"Süperset ile: {fast.total_sets():g} set, ~{fast.estimated_minutes():.0f} dk "
+          f"(normal ~{program.schedule.estimated_minutes():.0f} dk)")
+    for line in fast.children[0].describe():
+        print(f"  {line}")
+
     for r in app.supplement_plan(user, dietary_protein_g=110):
         print(f"Takviye: {r.name} - {r.dose} - {r.timing}")
 

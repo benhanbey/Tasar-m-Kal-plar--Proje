@@ -23,6 +23,13 @@ from ..config import ConfigurationManager
 from ..models import Prescription
 from .factory_method import WorkoutPlan
 
+# Aynı gün içinde süperset yapılabilecek, birbirinin ana kasını yormayan çiftler
+SUPERSET_PAIRS: tuple[tuple[str, str], ...] = (
+    ("Bench Press", "Barbell Row"),
+    ("Overhead Press", "Pull-Up"),
+    ("Leg Press", "Calf Raise"),
+)
+
 
 class ProgramComponent(ABC):
     @property
@@ -162,17 +169,39 @@ class SupersetBlock(ProgramGroup):
         return rounds * (work + rest) / 60
 
 
+def _superset_partner(exercise: str, available: list[str]) -> str | None:
+    for pair in SUPERSET_PAIRS:
+        if exercise in pair:
+            partner = pair[1] if exercise == pair[0] else pair[0]
+            return partner if partner in available else None
+    return None
+
+
 def build_program_tree(plan: WorkoutPlan, prescription: Prescription,
-                       name: str = "Haftalık Program") -> TrainingProgram:
-    """Planı ve reçeteyi ağaca çevirir; reçetede olmayan (ör. sakatlık nedeniyle çıkarılan) egzersizler atlanır."""
+                       name: str = "Haftalık Program", use_supersets: bool = False) -> TrainingProgram:
+    """Planı ve reçeteyi ağaca çevirir; reçetede olmayan (ör. sakatlık nedeniyle çıkarılan) egzersizler atlanır.
+
+    use_supersets verilirse uygun çiftler SupersetBlock altında toplanır: set sayısı aynı kalır, süre kısalır.
+    """
+    def item(exercise: str) -> ExerciseItem:
+        return ExerciseItem(exercise, prescription.effective_sets, prescription.reps, prescription.rest_sec)
+
     allowed = set(prescription.exercises)
     program = TrainingProgram(name)
     for day, exercises in plan.weekly_schedule().items():
         workout_day = WorkoutDay(day)
-        for exercise in exercises:
-            if exercise in allowed:
-                workout_day.add(ExerciseItem(exercise, prescription.effective_sets,
-                                             prescription.reps, prescription.rest_sec))
+        remaining = [e for e in exercises if e in allowed]
+        while remaining:
+            exercise = remaining.pop(0)
+            partner = _superset_partner(exercise, remaining) if use_supersets else None
+            if partner is None:
+                workout_day.add(item(exercise))
+                continue
+            remaining.remove(partner)
+            block = SupersetBlock(f"{exercise} + {partner}")
+            block.add(item(exercise))
+            block.add(item(partner))
+            workout_day.add(block)
         if workout_day.children:
             program.add(workout_day)
     return program

@@ -9,6 +9,7 @@ from typing import Iterable, Mapping
 
 from .engine import Program
 from .models import Goal, Level, SetLog, Sex, UserProfile
+from .patterns.composite import SupersetBlock
 from .progression import needs_deload, next_load_factor, next_load_kg
 
 SEXES = {"Erkek": Sex.MALE, "Kadın": Sex.FEMALE}
@@ -66,13 +67,21 @@ def build_set(exercise: str, weight: str, reps: str, rpe: str) -> SetLog:
 
 
 def program_rows(program: Program) -> list[tuple[str, str, str, str, str]]:
-    """(gün, egzersiz, set, tekrar, dinlenme) satırları; gün adı yalnızca ilk satırda yazılır."""
+    """(gün, egzersiz, set, tekrar, dinlenme) satırları; gün adı yalnızca ilk satırda yazılır.
+
+    Süpersette dinlenme tur sonunda verildiği için yalnızca çiftin son egzersizinde gösterilir.
+    """
     p = program.prescription
     rows = []
     for day in program.schedule.children:  # type: ignore[union-attr]
-        for i, exercise in enumerate(day.exercise_names()):
-            rows.append((day.name if i == 0 else "", exercise, f"{p.effective_sets:g}", p.reps,
-                         f"{p.rest_sec} sn"))
+        title = day.name
+        for child in day.children:
+            names = child.exercise_names()
+            label = " (süperset)" if isinstance(child, SupersetBlock) else ""
+            for exercise in names:
+                rest = f"{p.rest_sec} sn" if exercise == names[-1] else "Ara verme"
+                rows.append((title, exercise + label, f"{p.effective_sets:g}", p.reps, rest))
+                title = ""
     return rows
 
 
